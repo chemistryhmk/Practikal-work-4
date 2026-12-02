@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПР № 4 — Хімія (ХМФК)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --accent: #0284c7;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        input, textarea, select {
+            -webkit-user-select: auto;
+            -moz-user-select: auto;
+            -ms-user-select: auto;
+            user-select: auto;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+            position: relative;
+        }
+
+        .app-container {
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            min-height: 88vh;
+            overflow: hidden;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #1e3a8a, #0369a1);
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .app-header h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .app-header .subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .step-progress {
+            display: flex;
+            background: #e2e8f0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .step-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .step-tab.active {
+            background: white;
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .step-tab.disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .step-body {
+            padding: 20px;
+            flex: 1;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .step-body.active {
+            display: block;
+        }
+
+        .task-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.92rem;
+            outline: none;
+            background-color: #fff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+        }
+
+        input:disabled, select:disabled, textarea:disabled {
+            background-color: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .formula-card-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: auto;
+        }
+
+        .builder-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .chain-display {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            overflow-x: auto;
+            padding: 14px 6px;
+            background: #ffffff;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .c-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 82px;
+        }
+
+        .c-slot-select {
+            font-size: 0.75rem;
+            padding: 3px 2px;
+            border-radius: 4px;
+            border: 1px solid #94a3b8;
+            margin: 4px 0;
+            background: #fff;
+            width: 78px;
+            text-align: center;
+        }
+
+        .c-main-atom {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        .c-idx {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .c-h-select {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 2px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            background: white;
+            text-align: center;
+            margin-top: 2px;
+            width: 65px;
+        }
+
+        .c-bond {
+            font-weight: 700;
+            color: #64748b;
+            padding: 0 2px;
+        }
+
+        .structure-preview-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .structure-preview-title {
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        .preview-svg-container {
+            display: flex;
+            justify-content: center;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            overflow-x: auto;
+            min-height: 100px;
+            align-items: center;
+        }
+
+        .notebook-grid {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .notebook-dano {
+            background: #f8fafc;
+            padding: 14px;
+            border-right: 2px solid #64748b;
+        }
+
+        .notebook-solve {
+            padding: 14px;
+        }
+
+        .calc-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+        }
+
+        .calc-input {
+            width: 70px !important;
+            padding: 4px 6px !important;
+            font-size: 0.9rem !important;
+            text-align: center;
+        }
+
+        .app-footer {
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn:hover { background: var(--primary-light); }
+        .btn-prev { background: #64748b; }
+        .btn-prev:hover { background: #475569; }
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #15803d; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .calc-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e3a8a;
+            color: white;
+            border: 2px solid #ffffff;
+            border-radius: 50px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calc-modal {
+            display: none;
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            width: 260px;
+            background: #ffffff;
+            border: 2px solid #1e3a8a;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            padding: 12px;
+            z-index: 1001;
+        }
+
+        .calc-screen {
+            width: 100%;
+            height: 40px;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: right;
+            padding: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #0f172a;
+            overflow-x: auto;
+        }
+
+        .calc-keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .calc-btn {
+            padding: 10px 0;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .calc-btn:hover { background: #e2e8f0; }
+        .calc-btn.op { background: #e0f2fe; color: #0369a1; }
+        .calc-btn.eq { background: #16a34a; color: white; border-color: #15803d; }
+        .calc-btn.clear { background: #fee2e2; color: #b91c1c; }
+
+        @media (max-width: 640px) {
+            .notebook-grid { grid-template-columns: 1fr; }
+            .notebook-dano { border-right: none; border-bottom: 2px solid #64748b; }
+            .step-tab { font-size: 0.7rem; padding: 6px 2px; }
+        }
+
+        .rep-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:2px solid #1e3a8a; padding-bottom:10px; margin-bottom:12px; }
+        .rep-head h2 { font-size:1.1rem; color:#1e3a8a; }
+        .rep-meta { font-size:.88rem; line-height:1.6; }
+        .rep-score { display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:#f0fdf4; border:2px solid #16a34a; border-radius:10px; padding:12px 16px; margin-bottom:14px; }
+        .rep-big { font-size:2rem; font-weight:800; color:#166534; line-height:1; }
+        .rep-bar { flex:1; min-width:160px; height:12px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+        .rep-bar > div { height:100%; background:#16a34a; }
+        .rep-table { width:100%; border-collapse:collapse; font-size:.82rem; table-layout:fixed; }
+        .rep-table th { background:#1e3a8a; color:#fff; padding:6px 8px; text-align:left; }
+        .rep-table td { border:1px solid #cbd5e1; padding:6px 8px; vertical-align:top; word-wrap:break-word; }
+        .rep-table .rep-task td { background:#e0f2fe; font-weight:700; color:#0c4a6e; }
+        .rep-table tr.ok td { background:#f0fdf4; } .rep-table tr.part td { background:#fffbeb; } .rep-table tr.bad td { background:#fef2f2; }
+        .rep-table .rep-task td { background:#e0f2fe !important; }
+        .rep-pts { width:84px; text-align:center; font-weight:700; white-space:nowrap; }
+        .rep-svg svg { max-width:100%; height:auto; }
+        #report.hide-ref .rep-ref, #report.hide-ref th.rep-ref { display:none; }
+        .rep-sign { display:flex; justify-content:space-between; margin-top:26px; font-size:.85rem; color:#334155; }
+        @media print {
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body { padding: 0; background: white; display:block; }
+            .app-container { border: none; box-shadow: none; max-width: 100%; min-height: auto; border-radius:0; }
+            .step-progress, .app-footer, .no-print, .calc-toggle-btn, .calc-modal, .step-body:not(#step_5), #step_5 .task-title { display: none !important; }
+            #step_5 { display: block !important; padding: 8px 0; overflow: visible; }
+            .app-header { background: #fff !important; color: #000 !important; padding: 0 0 6px; border-bottom: 1px solid #000; }
+            #report tr { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body oncopy="return false" oncut="return false" onpaste="return false" oncontextmenu="return false">
+
+<div class="app-container">
+    <div class="app-header">
+        <div>
+            <h1>ХАРКІВСЬКИЙ МАШИНОБУДІВНИЙ ФАХОВИЙ КОЛЕДЖ</h1>
+            <div class="subtitle">Практична робота № 4 • Алкани • Викладач: Ольховська С. О.</div>
+        </div>
+        <div id="top_student_badge" style="font-size: 0.8rem; background: rgba(255,255,255,0.15); padding: 4px 8px; border-radius: 4px;">
+            Варіант: <strong id="top_var_num">№ 1</strong>
+        </div>
+    </div>
+
+    <div class="step-progress no-print">
+        <div class="step-tab active" id="tab_0" onclick="goToStep(0)">1. Титул</div>
+        <div class="step-tab disabled" id="tab_1" onclick="goToStep(1)">2. Завдання 1</div>
+        <div class="step-tab disabled" id="tab_2" onclick="goToStep(2)">3. Завдання 2</div>
+        <div class="step-tab disabled" id="tab_3" onclick="goToStep(3)">4. Завдання 3</div>
+        <div class="step-tab disabled" id="tab_4" onclick="goToStep(4)">5. Завдання 4</div>
+        <div class="step-tab disabled" id="tab_5" onclick="goToStep(5)">6. Підсумок</div>
+    </div>
+
+    <!-- ЕКРАН 0: ТИТУЛ -->
+    <div class="step-body active" id="step_0">
+        <div class="task-title">
+            <span>Титульна реєстрація студента</span>
+            <span class="badge">Обов'язкове заповнення</span>
+        </div>
+        <div style="max-width: 520px; margin: 30px auto; display: flex; flex-direction: column; gap: 14px;">
+            <p style="font-size: 0.9rem; color: #475569;">
+                Для переходу до виконання завдань обов'язково заповніть усі поля титульного листа:
+            </p>
+            <div>
+                <label>Прізвище та ім'я студента: <span style="color:red;">*</span></label>
+                <input type="text" id="inp_student_name" placeholder="Введіть ПІБ..." oninput="checkRegistration()">
+            </div>
+            <div>
+                <label>Академічна група: <span style="color:red;">*</span></label>
+                <input type="text" id="inp_student_group" placeholder="напр. ВД-101, ТЗТ-101..." oninput="checkRegistration()">
+            </div>
+            <div>
+                <label>Оберіть свій варіант (1–30):</label>
+                <select id="sel_variant" onchange="onVariantChange()">
+                    <!-- 30 варіантів -->
+                </select>
+            </div>
+            <div style="background: #e0f2fe; padding: 12px; border-radius: 6px; font-size: 0.85rem; color: #0369a1; line-height: 1.5;">
+                <strong>Критерії оцінювання:</strong><br>
+                • 4 бали нараховуються викладачем за роботу під час коментованого розбору завдань у зошиті.<br>
+                • 8 балів — за самостійне інтерактивне виконання за індивідуальним варіантом (по 2 бали за кожне із 4 завдань).<br>
+                <strong>Загальний результат: 12 балів.</strong><br>
+                <span style="color: #b91c1c; font-weight: bold; margin-top: 4px; display: block;">Увага: копіювання та вставлення тексту вимкнено. Після завершення роботи та підтвердження оцінки можливість виправляти відповіді блокується.</span>
+            </div>
+            <button class="btn" id="btn_start_work" onclick="startWork()" disabled style="opacity: 0.55; cursor: not-allowed; padding: 12px; font-size: 1rem;">
+                Заповніть ПІБ та групу для початку →
+            </button>
+        </div>
+    </div>
+
+    <!-- ЕКРАН 1: ЗАВДАННЯ 1 -->
+    <div class="step-body" id="step_1">
+        <div class="task-title">
+            <span>Завдання 1. Назвіть за систематичною номенклатурою IUPAC</span>
+            <span class="badge">2 бали (по 1 б.)</span>
+        </div>
+        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 12px;">
+            Уважно проаналізуйте наведені структурні формули. Знайдіть найдовший карбоновий ланцюг, пронумеруйте від найближчого розгалуження та запишіть повну систематичну назву сполуки.
+        </p>
+
+        <label>Речовина А:</label>
+        <div class="formula-card-box" id="t1_svg_box_a"></div>
+        <div style="margin-bottom: 16px;">
+            <input type="text" id="t1_user_ans_a" placeholder="Введіть систематичну назву речовини А...">
+        </div>
+
+        <label>Речовина Б:</label>
+        <div class="formula-card-box" id="t1_svg_box_b"></div>
+        <div>
+            <input type="text" id="t1_user_ans_b" placeholder="Введіть систематичну назву речовини Б...">
+        </div>
+    </div>
+
+    <!-- ЕКРАН 2: ЗАВДАННЯ 2 (КОНСТРУКТОР З ВІДОБРАЖЕННЯМ СТРУКТУРИ) -->
+    <div class="step-body" id="step_2">
+        <div class="task-title">
+            <span>Завдання 2. Складання структурних формул речовин за назвами</span>
+            <span class="badge">2 бали (по 1 б.)</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; font-size: 0.85rem; color: #334155; margin-bottom: 14px;">
+            <strong>Порядок дій для побудови формули:</strong><br>
+            1. Виходячи з назви вуглеводню, <strong>самостійно оберіть кількість атомів Карбону</strong> в головному ланцюзі.<br>
+            2. Для кожного атома Карбону <strong>самостійно оберіть</strong>, скільки в нього атомів Гідрогену: <code>-CH3</code>, <code>-CH2-</code>, <code>-CH-</code>, <code>-C-</code> (Карбон чотиривалентний — порахуйте зв'язки з сусідами та замісниками).<br>
+            3. За потреби приєднайте замісники (<code>-CH3</code>, <code>-C2H5</code>, <code>-CH(CH3)2</code>, <code>-Br</code>, <code>-Cl</code>) у верхній або нижній слот.<br>
+            4. Нижче відображається формула <strong>саме так, як ви її побудували</strong> — перевірте, чи правильні в ній валентності та замісники.
+        </div>
+
+        <!-- Конструктор А -->
+        <div class="builder-box">
+            <div style="font-weight: 700; margin-bottom: 6px; color: var(--primary); font-size: 1rem;" id="t2_title_a">А) Назва сполуки</div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-bottom: 6px;">
+                <label style="margin: 0; font-weight: 700;">Кількість атомів Карбону в головному ланцюзі:</label>
+                <select id="t2_len_select_a" style="width: 75px;" onchange="rebuildChain('a')">
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+            </div>
+            <div class="chain-display" id="t2_chain_container_a"></div>
+
+            <div class="structure-preview-box">
+                <div class="structure-preview-title">Побудована структурна формула речовини А:</div>
+                <div class="preview-svg-container" id="t2_preview_a">
+                    <span style="color:#94a3b8; font-style:italic;">Заповніть ланцюг для відображення структури</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Конструктор Б -->
+        <div class="builder-box">
+            <div style="font-weight: 700; margin-bottom: 6px; color: var(--primary); font-size: 1rem;" id="t2_title_b">Б) Назва сполуки</div>
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-bottom: 6px;">
+                <label style="margin: 0; font-weight: 700;">Кількість атомів Карбону в головному ланцюзі:</label>
+                <select id="t2_len_select_b" style="width: 75px;" onchange="rebuildChain('b')">
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+            </div>
+            <div class="chain-display" id="t2_chain_container_b"></div>
+
+            <div class="structure-preview-box">
+                <div class="structure-preview-title">Побудована структурна формула речовини Б:</div>
+                <div class="preview-svg-container" id="t2_preview_b">
+                    <span style="color:#94a3b8; font-style:italic;">Заповніть ланцюг для відображення структури</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН 3: ЗАВДАННЯ 3 -->
+    <div class="step-body" id="step_3">
+        <div class="task-title">
+            <span>Завдання 3. Рівняння хімічних реакцій за схемою перетворень</span>
+            <span class="badge">2 бали</span>
+        </div>
+        <p style="font-size: 0.85rem; color: #475569; margin-bottom: 10px;">
+            У схемі кожна стрілка позначає окрему хімічну реакцію. Визначте невідомі проміжні речовини та складіть повні зрівняні рівняння реакцій (з коефіцієнтами). Кнопка <strong>→</strong> поруч із полем вставляє стрілку в місце курсора.
+        </p>
+
+        <div class="formula-card-box" id="t3_scheme_box" style="padding: 14px; background: #f8fafc;"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;" id="t3_inputs_container">
+            <div>
+                <label>1) Рівняння першої реакції:</label>
+                <input type="text" id="t3_inp_1" placeholder="Введіть повне зрівняне рівняння...">
+            </div>
+            <div>
+                <label>2) Рівняння другої реакції:</label>
+                <input type="text" id="t3_inp_2" placeholder="Введіть повне зрівняне рівняння...">
+            </div>
+            <div>
+                <label>3) Рівняння третьої реакції:</label>
+                <input type="text" id="t3_inp_3" placeholder="Введіть повне зрівняне рівняння...">
+            </div>
+            <div id="t3_inp_4_wrap">
+                <label>4) Рівняння четвертої реакції:</label>
+                <input type="text" id="t3_inp_4" placeholder="Введіть повне зрівняне рівняння...">
+            </div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН 4: ЗАДАЧА -->
+    <div class="step-body" id="step_4">
+        <div class="task-title"><span>Завдання 4. Виведення формули вуглеводню за масовими частками та відносною густиною</span><span class="badge">2 бали</span></div>
+        <div style="background:#eef2ff;border-left:4px solid #4f46e5;padding:12px;margin-bottom:10px;font-size:.92rem;line-height:1.4;" id="t4_condition_text"></div>
+        <div style="font-size:.82rem;color:#475569;margin-bottom:12px;">У кожному розрахунковому полі <strong>запишіть вираз із числами</strong> (наприклад <code>12*5+6</code>; дроби — через <code>/</code>, дужки дозволені). Сторінка покаже результат обчислення, а оцінюється і сам запис розрахунку, і відповідь.</div>
+        <div class="notebook-grid">
+            <div class="notebook-dano">
+                <div style="font-weight:700;border-bottom:1px solid #94a3b8;margin-bottom:8px;">ДАНО:</div>
+                <div class="calc-row"><span>ω(C) =</span><input type="text" inputmode="decimal" class="calc-input" id="t4_u_wc" style="width:70px!important"><span>%</span></div>
+                <div class="calc-row"><span>ω(H) =</span><input type="text" inputmode="decimal" class="calc-input" id="t4_u_wh" style="width:70px!important"><span>%</span></div>
+                <div class="calc-row"><span>Газ порівняння:</span><select id="t4_gas" style="width:130px"><option value="">— обрати —</option><option value="H2">водень H2</option><option value="N2">азот N2</option><option value="NH3">амоніак NH3</option><option value="Cl2">хлор Cl2</option><option value="air">повітря</option><option value="O2">кисень O2</option></select></div>
+                <div class="calc-row"><span>D =</span><input type="text" inputmode="decimal" class="calc-input" id="t4_u_d" style="width:70px!important"></div>
+                <div style="font-weight:700;border-top:1px solid #94a3b8;margin:12px 0 6px;padding-top:2px;">ЗНАЙТИ:</div>
+                <div style="font-weight:600;font-size:.85rem;">Формулу CxHy</div>
+            </div>
+            <div class="notebook-solve">
+                <div style="font-weight:700;margin-bottom:6px;">РОЗВ'ЯЗАННЯ:</div>
+                <div style="font-weight:600;color:#1e3a8a;font-size:.88rem;margin-top:4px;">1. Знайдіть відносну молекулярну масу речовини за відносною густиною (Ar та Mr газу візьміть із таблиці Менделєєва)</div>
+                <div class="calc-row"><span>Mr(CxHy) =</span><input type="text" id="t4_e_mr" oninput="showExpr('t4_e_mr')" autocomplete="off" style="width:230px" placeholder="запишіть розрахунок"><b class="ev" id="t4_e_mr_v" style="min-width:70px"></b><span>≈</span><input type="text" inputmode="decimal" class="calc-input" id="t4_mr" style="width:60px!important"><span>(ціле)</span></div>
+                <div style="font-weight:600;color:#1e3a8a;font-size:.88rem;margin-top:4px;">2. Знайдіть число атомів Карбону x (через масову частку Карбону, Mr речовини та Ar(C))</div>
+                <div class="calc-row"><span>x =</span><input type="text" id="t4_e_x" oninput="showExpr('t4_e_x')" autocomplete="off" style="width:230px" placeholder="запишіть розрахунок"><b class="ev" id="t4_e_x_v" style="min-width:70px"></b><span>≈</span><input type="text" inputmode="decimal" class="calc-input" id="t4_xi" style="width:50px!important"><span>(ціле)</span></div>
+                <div style="font-weight:600;color:#1e3a8a;font-size:.88rem;margin-top:4px;">3. Знайдіть число атомів Гідрогену y (через масову частку Гідрогену, Mr речовини та Ar(H))</div>
+                <div class="calc-row"><span>y =</span><input type="text" id="t4_e_y" oninput="showExpr('t4_e_y')" autocomplete="off" style="width:230px" placeholder="запишіть розрахунок"><b class="ev" id="t4_e_y_v" style="min-width:70px"></b><span>≈</span><input type="text" inputmode="decimal" class="calc-input" id="t4_yi" style="width:50px!important"><span>(ціле)</span></div>
+                <div style="font-weight:600;color:#1e3a8a;font-size:.88rem;margin-top:4px;">4. Запишіть формулу та перевірте себе: обчисліть Mr за знайденою формулою (підставте x та y) — результат має збігтися з Mr із пункту 1</div>
+                <div class="calc-row"><span>Формула:</span><input type="text" class="calc-input" id="t4_formula" style="width:100px!important;font-weight:700"><span>Mr(перевірка) =</span><input type="text" id="t4_e_chk" oninput="showExpr('t4_e_chk')" autocomplete="off" style="width:170px" placeholder="запишіть розрахунок"><b class="ev" id="t4_e_chk_v" style="min-width:70px"></b></div>
+                <div class="calc-row"><span>Клас сполуки (за співвідношенням x і y):</span><select id="t4_cls" style="width:210px"><option value="">—</option><option value="ane">алкан CnH2n+2</option><option value="ene">алкен / циклоалкан CnH2n</option><option value="yne">алкін / дієн CnH2n−2</option><option value="arene">арен CnH2n−6</option></select></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН 5: ПІДСУМОК -->
+    <div class="step-body" id="step_5">
+        <div class="task-title">
+            <span>Підсумок виконання практичної роботи</span>
+            <span class="badge">Оцінювання</span>
+        </div>
+
+        <div style="text-align: center; margin: 20px 0;" class="no-print" id="check_button_container">
+            <button class="btn btn-success" style="font-size: 1.05rem; padding: 12px 32px;" onclick="evaluateWork()">
+                Перевірити всі завдання та виставити остаточний бал
+            </button>
+            <p style="font-size:0.8rem; color:#64748b; margin-top:6px;">Після натискання результат фіксується і редагування завдань буде заблоковано.</p>
+        </div>
+
+        <div id="report" style="display:none;">
+            <div class="rep-head">
+                <div><h2>Звіт про виконання практичної роботи № 4</h2><div class="rep-meta" style="color:#475569;">Складання структурних формул алканів, рівняння реакцій, виведення формули вуглеводню</div></div>
+                <div class="rep-meta" id="rep_meta"></div>
+            </div>
+            <div class="rep-score">
+                <div><div style="font-size:.78rem;color:#475569;">Самостійна робота</div><div class="rep-big"><span id="rep_score">0</span> / 8</div></div>
+                <div class="rep-bar"><div id="rep_bar" style="width:0%"></div></div>
+                <div style="font-weight:700;color:#1e3a8a;text-align:right;" id="rep_pair"></div>
+            </div>
+            <table class="rep-table">
+                <thead><tr><th style="width:23%">Завдання / критерій</th><th>Ваша відповідь</th><th class="rep-ref">Еталонна відповідь</th><th class="rep-pts">Бали</th></tr></thead>
+                <tbody id="rep_rows"></tbody>
+            </table>
+            <div class="rep-sign"><span>Викладач: Ольховська С. О. ____________</span><span id="rep_date"></span></div>
+            <div style="margin-top:16px;text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" class="no-print">
+                <button class="btn" onclick="window.print()">Друк / зберегти у PDF</button>
+                <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="rep_toggle" checked onchange="document.getElementById('report').classList.toggle('hide-ref', !this.checked)" style="width:auto;"> показувати еталонні відповіді</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-footer no-print">
+        <button class="btn btn-prev" id="btn_back" onclick="navigateStep(-1)" disabled>← Назад</button>
+        <span style="font-size: 0.8rem; font-weight: 600; color: #64748b;" id="screen_indicator">Екран 1 з 6</span>
+        <button class="btn" id="btn_next" onclick="navigateStep(1)" disabled>Далі →</button>
+    </div>
+</div>
+
+<!-- Калькулятор -->
+<button class="calc-toggle-btn no-print" onclick="toggleCalculator()">🧮 Калькулятор</button>
+<div class="calc-modal no-print" id="calc_modal">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <span style="font-size: 0.85rem; font-weight: 700; color: #1e3a8a;">Калькулятор</span>
+        <span style="cursor: pointer; font-weight: bold; color: #64748b;" onclick="toggleCalculator()">✕</span>
+    </div>
+    <div class="calc-screen" id="calc_display">0</div>
+    <div class="calc-keys">
+        <button class="calc-btn clear" onclick="calcAction('C')">C</button>
+        <button class="calc-btn op" onclick="calcAction('/')">/</button>
+        <button class="calc-btn op" onclick="calcAction('*')">×</button>
+        <button class="calc-btn op" onclick="calcAction('-')">-</button>
+        <button class="calc-btn" onclick="calcAction('7')">7</button>
+        <button class="calc-btn" onclick="calcAction('8')">8</button>
+        <button class="calc-btn" onclick="calcAction('9')">9</button>
+        <button class="calc-btn op" onclick="calcAction('+')">+</button>
+        <button class="calc-btn" onclick="calcAction('4')">4</button>
+        <button class="calc-btn" onclick="calcAction('5')">5</button>
+        <button class="calc-btn" onclick="calcAction('6')">6</button>
+        <button class="calc-btn eq" style="grid-row: span 2; height: 100%;" onclick="calcAction('=')">=</button>
+        <button class="calc-btn" onclick="calcAction('1')">1</button>
+        <button class="calc-btn" onclick="calcAction('2')">2</button>
+        <button class="calc-btn" onclick="calcAction('3')">3</button>
+        <button class="calc-btn" style="grid-column: span 2;" onclick="calcAction('0')">0</button>
+        <button class="calc-btn" onclick="calcAction('.')">.</button>
+    </div>
+</div>
+
+<script>
+    // Структурні формули. given=true: підписи C беруть із вибору студента (як він намалював), інакше H рахується за валентністю
+    function createAlignedSvg(mainChain, topRads, botRads, given) {
+        const n = mainChain.length, step = 88, sx = 66, D = 40;
+        const lv = r => (r === "C3H7" ? 3 : r === "C2H5" ? 2 : 1);
+        const up = Math.max(0, ...Object.values(topRads).map(lv));
+        const dn = Math.max(0, ...Object.values(botRads).map(lv));
+        const cy = 22 + D * up, H = cy + D * dn + 24, W = sx * 2 + (n - 1) * step;
+        let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">`;
+        const ln = (x1, y1, x2, y2) => { s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1e293b" stroke-width="1.8"/>`; };
+        const fm = t => t.replace(/(\d+)/g, '<tspan dy="4" font-size="11">$1</tspan><tspan dy="-4"></tspan>');
+        const tx = (x, y, t) => { s += `<text x="${x}" y="${y + 5}" text-anchor="middle">${fm(t)}</text>`; };
+        for (let i = 0; i < n; i++) {
+            const x = sx + i * step, top = topRads[i], bot = botRads[i];
+            const h = 4 - ((i > 0) + (i < n - 1) + (top ? 1 : 0) + (bot ? 1 : 0));
+            tx(x, cy, given ? (mainChain[i] || "?") : (h <= 0 ? "C" : h === 1 ? "CH" : "CH" + h));
+            if (i < n - 1) ln(x + 20, cy, x + step - 20, cy);
+            [[top, -1], [bot, 1]].forEach(([r, d]) => {
+                if (!r) return;
+                const y1 = cy + d * D;
+                ln(x, cy + d * 12, x, y1 - d * 12);
+                if (r === "C2H5" || r === "C3H7") {
+                    const seq = r === "C2H5" ? ["CH2", "CH3"] : ["CH2", "CH2", "CH3"];
+                    seq.forEach((a, k) => { tx(x, y1 + d * D * k, a); if (k) ln(x, y1 + d * (D * (k - 1) + 12), x, y1 + d * (D * k - 12)); });
+                }
+                else if (r === "CH(CH3)2") { tx(x, y1, "CH"); ln(x - 12, y1, x - 28, y1); ln(x + 12, y1, x + 28, y1); tx(x - 46, y1, "CH3"); tx(x + 46, y1, "CH3"); }
+                else tx(x, y1, r);
+            });
+        }
+        return s + `</svg>`;
+    }
+
+    const M = "CH3", E = "C2H5", I = "CH(CH3)2";
+    const SUB = {Me:"CH3", Et:"C2H5", iPr:"CH(CH3)2", Pr:"C3H7", Br:"Br", Cl:"Cl"};
+    const SCH = {
+        a: {start:"C", arr:["H2","Cl2","2Na + C3H7Cl","Cl2"], st:[["C,H2","CH4"],["CH4,Cl2","CH3Cl"],["CH3Cl,C3H7Cl,Na","C4H10"],["C4H10,Cl2","C4H9Cl"]]},
+        b: {start:"C2H6", arr:["Cl2","2Na","Cl2"], st:[["C2H6,Cl2","C2H5Cl"],["C2H5Cl,Na","C4H10"],["C4H10,Cl2","C4H9Cl"]]},
+        c: {start:"CH3COONa", arr:["NaOH, t°","Cl2","2Na","Cl2","2Na"], st:[["CH3COONa,NaOH","CH4"],["CH4,Cl2","CH3Cl"],["CH3Cl,Na","C2H6"],["C2H6,Cl2","C2H5Cl"],["C2H5Cl,Na","C4H10"]]},
+        d: {start:"C2H4", arr:["H2","Cl2","2Na","HNO3"], st:[["C2H4,H2","C2H6"],["C2H6,Cl2","C2H5Cl"],["C2H5Cl,Na","C4H10"],["C4H10,HNO3","C4H9NO2"]]},
+        e: {start:"CO", arr:["3H2","Cl2","2Na","HNO3"], st:[["CO,H2","CH4"],["CH4,Cl2","CH3Cl"],["CH3Cl,Na","C2H6"],["C2H6,HNO3","C2H5NO2"]]},
+        f: {start:"Al4C3", arr:["H2O","Cl2","C2H5Cl + Na","Cl2"], st:[["Al4C3,H2O","CH4"],["CH4,Cl2","CH3Cl"],["CH3Cl,C2H5Cl,Na","C3H8"],["C3H8,Cl2","C3H7Cl"]]},
+        g: {start:"CH3COONa", arr:["NaOH, t°","Cl2","2Na + C3H7Cl","AlCl3"], st:[["CH3COONa,NaOH","CH4"],["CH4,Cl2","CH3Cl"],["CH3Cl,C3H7Cl,Na","C4H10"],["C4H10","C4H10"]]},
+        h: {start:"CH3Cl", arr:["2Na","Cl2","2Na","AlCl3"], st:[["CH3Cl,Na","C2H6"],["C2H6,Cl2","C2H5Cl"],["C2H5Cl,Na","C4H10"],["C4H10","C4H10"]]}
+    };
+    const a3A = [5,{},{1:M,3:E},["2,4-диметилгексан"]], a3B = [8,{1:M},{1:M,3:E},["4-етил-2,2-диметилоктан","2,2-диметил-4-етилоктан"]];
+    const a5A = [7,{4:I},{2:M,5:M},["3-ізопропіл-2,5-диметилгептан","2,5-диметил-3-ізопропілгептан"]];
+    const a7A = [7,{},{1:I,3:M,4:E},["6-етил-2,3,5-триметилоктан","2,3,5-триметил-6-етилоктан"]];
+    const RAW = {
+        1: {A:[5,{},{1:M,3:E},["2,4-диметилгексан"]], B:[7,{1:M},{2:E,4:E},["3,5-діетил-2-метилгептан","2-метил-3,5-діетилгептан"]],
+            n:[["2,3-диметил-3-етилпентан",5,{2:["Me"],3:["Me","Et"]}],["2,4,4-триметил-3-ізопропилоктан",8,{2:["Me"],3:["iPr"],4:["Me","Me"]}]], sch:"a",
+            t4:[83.33,16.67,36,"H2","Визначити формулу ВВ, який містить 83,33% С та 16,67% Н. Відносна густина за воднем дорівнює 36."]},
+        2: {A:[4,{},{1:E,2:M},["2,3-диметилпентан"]], B:[6,{},{1:M,2:E,3:M},["3-етил-2,4-диметилгексан","2,4-диметил-3-етилгексан"]],
+            n:[["3,3-діетил-4-метилдекан",10,{3:["Et","Et"],4:["Me"]}],["2,3,4-триметил-3-ізопропилоктан",8,{2:["Me"],3:["Me","iPr"],4:["Me"]}]], sch:"b",
+            t4:[85.71,14.29,21,"H2","Визначити формулу ВВ, який містить 85,71% С та 14,29% Н. Відносна густина за воднем дорівнює 21."]},
+        3: {A:a3B, B:[7,{},{1:M,3:I},["4-ізопропіл-2-метилгептан","2-метил-4-ізопропілгептан"]],
+            n:[["2,2-диметил-4-ізопропилнонан",9,{2:["Me","Me"],4:["iPr"]}],["2,6-диметил-4-етилоктан",8,{2:["Me"],4:["Et"],6:["Me"]}]], sch:"c",
+            t4:[85.71,14.29,35,"H2","Визначити формулу ВВ, який містить 85,71% С та 14,29% Н. Відносна густина за воднем дорівнює 35."]},
+        4: {A:[6,{},{1:M,2:E,3:M,4:M},["3-етил-2,4,5-триметилгексан","2,4,5-триметил-3-етилгексан"]], B:a3B,
+            n:[["3,4-діетил-4-метилнонан",9,{3:["Et"],4:["Et","Me"]}],["2,3,4,5-тетраметилгексан",6,{2:["Me"],3:["Me"],4:["Me"],5:["Me"]}]], sch:"d",
+            t4:[83.72,16.28,43,"H2","Визначити формулу ВВ, який містить 83,72% С та 16,28% Н. Відносна густина за воднем дорівнює 43."]},
+        5: {A:a5A, B:[5,{},{1:M,2:M,3:E},["2,3,4-триметилгексан"]],
+            n:[["2,3-дибром-4-ізопропилоктан",8,{2:["Br"],3:["Br"],4:["iPr"]}],["3,4,4-триметилгептан",7,{3:["Me"],4:["Me","Me"]}]], sch:"e",
+            t4:[82.76,17.24,29,"H2","Встановити молекулярну формулу насиченого вуглеводню, який містить 82,76% Карбону та 17,24% Гідрогену. Відносна густина пари речовини за воднем дорівнює 29."]},
+        6: {A:[7,{2:E},{1:M,3:M,5:M},["3-етил-2,4,6-триметилгептан","2,4,6-триметил-3-етилгептан"]], B:[7,{},{1:M,3:I,5:M},["4-ізопропіл-2,6-диметилгептан","2,6-диметил-4-ізопропілгептан"]],
+            n:[["3,3,4-триметилгексан",6,{3:["Me","Me"],4:["Me"]}],["2,4-диметил-3-етилнонан",9,{2:["Me"],3:["Et"],4:["Me"]}]], sch:"f",
+            t4:[88.24,11.76,34,"H2","Визначити формулу ВВ, який містить 88,24% С та 11,76% Н. Відносна густина за воднем дорівнює 34."]},
+        7: {A:a7A, B:[5,{},{2:M,3:M},["2,3-диметилпентан"]],
+            n:[["2-метил-3-ізопропилоктан",8,{2:["Me"],3:["iPr"]}],["3,3-діетил-4-пропилдекан",10,{3:["Et","Et"],4:["Pr"]}]], sch:"a",
+            t4:[85.71,14.29,3.294,"NH3","Визначити формулу ВВ, який містить 85,71% С та 14,29% Н. Відносна густина за амоніаком (NH3) дорівнює 3,294."]},
+        8: {A:[6,{},{1:E,3:E},["3-етил-5-метилгептан","5-метил-3-етилгептан"]], B:[5,{},{1:M,3:I},["2,3,5-триметилгексан"]],
+            n:[["3,4-диметил-3-етилгептан",7,{3:["Me","Et"],4:["Me"]}],["2,2,3-триметил-3-ізопропилоктан",8,{2:["Me","Me"],3:["Me","iPr"]}]], sch:"e",
+            t4:[81.8,18.2,22,"H2","Встановити молекулярну формулу насиченого вуглеводню, який містить 81,8% Карбону та 18,2% Гідрогену. Відносна густина парів речовини за воднем дорівнює 22."]},
+        9: {A:a5A, B:a7A,
+            n:[["2,2-диметил-4-ізопропилнонан",9,{2:["Me","Me"],4:["iPr"]}],["2,4,4-триметил-3-етилоктан",8,{2:["Me"],3:["Et"],4:["Me","Me"]}]], sch:"g",
+            t4:[83.3,16.7,2.57,"N2","Встановити молекулярну формулу насиченого вуглеводню, який містить 83,3% Карбону та 16,7% Гідрогену. Відносна густина пари речовини за азотом (N2) дорівнює 2,57."]},
+        10: {A:[6,{},{1:M,3:M,4:E},["2,4,5-триметилгептан"]], B:[6,{},{1:M,2:E,3:M},["3-етил-2,4-диметилгексан","2,4-диметил-3-етилгексан"]],
+            n:[["3,4-діетил-4-ізопропилоктан",8,{3:["Et"],4:["Et","iPr"]}],["3,7-диметил-4-хлорнонан",9,{3:["Me"],4:["Cl"],7:["Me"]}]], sch:"h",
+            t4:[75,25,0.22,"Cl2","Встановити молекулярну формулу насиченого вуглеводню, який містить 75% Карбону та 25% Гідрогену. Відносна густина пари речовини за хлором (Cl2) дорівнює 0,22."]}
+    };
+    const st = a => createAlignedSvg(Array(a[0]).fill(""), a[1], a[2]);
+    const variantsDb = {};
+    Object.keys(RAW).forEach(k => {
+        const d = RAW[k];
+        variantsDb[k] = {t1_a_svg: st(d.A), t1_a_ans: d.A[3], t1_b_svg: st(d.B), t1_b_ans: d.B[3],
+            t2_a_name: d.n[0][0], t2_a_spec: {n: d.n[0][1], subs: d.n[0][2]}, t2_b_name: d.n[1][0], t2_b_spec: {n: d.n[1][1], subs: d.n[1][2]},
+            sch: SCH[d.sch], t4: d.t4};
+    });
+
+    let currentStep = 0;
+    let activeVarData = null;
+    let isTestCompleted = false;
+
+    const varSel = document.getElementById('sel_variant');
+    for (let i = 1; i <= 30; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `Варіант № ${i}`;
+        varSel.appendChild(opt);
+    }
+
+    function checkRegistration() {
+        if (isTestCompleted) return;
+        const name = document.getElementById('inp_student_name').value.trim();
+        const group = document.getElementById('inp_student_group').value.trim();
+        const btn = document.getElementById('btn_start_work');
+        const nextBtn = document.getElementById('btn_next');
+
+        if (name.length >= 3 && group.length >= 2) {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+            btn.textContent = "Розпочати виконання завдань →";
+            document.querySelectorAll('.step-tab').forEach(t => t.classList.remove('disabled'));
+            if (currentStep === 0) nextBtn.disabled = false;
+        } else {
+            btn.disabled = true;
+            btn.style.opacity = "0.55";
+            btn.style.cursor = "not-allowed";
+            btn.textContent = "Заповніть ПІБ та групу для початку →";
+            document.querySelectorAll('.step-tab').forEach((t, idx) => {
+                if (idx > 0) t.classList.add('disabled');
+            });
+            if (currentStep === 0) nextBtn.disabled = true;
+        }
+    }
+
+    function getVarObj(num) {
+        let base = ((num - 1) % 10) + 1;
+        return variantsDb[base];
+    }
+
+    function onVariantChange() {
+        if (isTestCompleted) return;
+        const vNum = parseInt(document.getElementById('sel_variant').value);
+        document.getElementById('top_var_num').textContent = `№ ${vNum}`;
+        activeVarData = getVarObj(vNum);
+        loadCurrentVariantData();
+    }
+
+    function sb(f) { return f.replace(/([A-Za-z\)])(\d+)/g, '$1<sub>$2</sub>'); }
+    function loadCurrentVariantData() {
+        if (!activeVarData) return;
+        const d = activeVarData;
+        document.getElementById('t1_svg_box_a').innerHTML = d.t1_a_svg;
+        document.getElementById('t1_svg_box_b').innerHTML = d.t1_b_svg;
+        document.getElementById('t2_title_a').textContent = `А) ${d.t2_a_name}`;
+        document.getElementById('t2_len_select_a').value = "5"; rebuildChain('a');
+        document.getElementById('t2_title_b').textContent = `Б) ${d.t2_b_name}`;
+        document.getElementById('t2_len_select_b').value = "5"; rebuildChain('b');
+        T3 = d.sch;
+        document.getElementById('t3_scheme_box').innerHTML = `<div style="font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span>${sb(T3.start)}</span>` + T3.arr.map(a => `<span>──(${sb(a)})──&gt;</span><span>?</span>`).join('') + `</div>`;
+        document.getElementById('t3_inputs_container').innerHTML = T3.st.map((_, i) => `<div><label>Рівняння реакції ${i + 1}:</label><div style="display:flex;gap:8px;"><input type="text" id="t3_inp_${i + 1}" autocomplete="off"><button type="button" class="btn btn-prev" title="Вставити стрілку" style="padding:8px 18px;font-size:1.1rem;" onclick="insArrow('t3_inp_${i + 1}')">→</button></div></div>`).join('');
+        initTask4();
+    }
+
+    const GAS = {H2:["водню H2",2], N2:["азоту N2",28], NH3:["амоніаку NH3",17], Cl2:["хлору Cl2",71], air:["повітря",29], O2:["кисню O2",32]};
+    let T4 = null, T3 = null;
+    const num = id => parseFloat((document.getElementById(id).value || '').replace(',', '.'));
+    const near = (a, b, t) => !isNaN(a) && Math.abs(a - b) <= t;
+    function insArrow(id) {
+        const el = document.getElementById(id); if (el.disabled) return;
+        const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+        const pad = (a > 0 && el.value[a - 1] !== ' ' ? ' ' : '') + '→' + (el.value[b] === ' ' ? '' : ' ');
+        el.value = el.value.slice(0, a) + pad + el.value.slice(b);
+        el.focus(); const c = a + pad.length; el.setSelectionRange(c, c);
+    }
+    // Завдання 4: студент сам записує вираз, сторінка його обчислює
+    function evalExpr(str) {
+        const e = (str || '').replace(/,/g, '.').replace(/[×·x]/gi, '*').replace(/÷/g, '/').replace(/%/g, '').replace(/\s+/g, '');
+        if (!e || !/^[0-9+\-*\/().]+$/.test(e) || !/[+\-*\/]/.test(e)) return NaN;
+        try { const v = Function('"use strict";return (' + e + ')')(); return isFinite(v) ? v : NaN; } catch (err) { return NaN; }
+    }
+    const nums = str => ((str || '').replace(/,/g, '.').match(/\d+(\.\d+)?/g) || []).map(Number);
+    const uses = (id, ...vals) => { const n = nums(document.getElementById(id).value); return vals.every(v => n.some(x => Math.abs(x - v) < 0.0051)); };
+    function showExpr(id) {
+        const v = evalExpr(document.getElementById(id).value);
+        document.getElementById(id + '_v').textContent = isNaN(v) ? '' : '= ' + String(+v.toFixed(3)).replace('.', ',');
+    }
+    const nf = s => (s || '').replace(/[₀-₉]/g, c => c.charCodeAt(0) - 8320).replace(/\s+/g, '').toUpperCase();
+
+    function initTask4() {
+        const [wc, wh, D, g, cond] = activeVarData.t4;
+        const M = GAS[g][1], Mr = D * M, Mrr = Math.round(Mr);
+        T4 = {wc, wh, D, g, M, Mr, Mrr, X: Math.round(wc * Mrr / 1200), Y: Math.round(wh * Mrr / 100)};
+        document.getElementById('t4_condition_text').textContent = cond;
+        document.querySelectorAll('#step_4 input, #step_4 select').forEach(e => e.value = '');
+        document.querySelectorAll('#step_4 .ev').forEach(e => e.textContent = '');
+    }
+
+    // Завдання 3: розбір рівняння, перевірка складу речовин і балансу атомів
+    function parseF(f) {
+        const st = [{}], re = /([A-Z][a-z]?)(\d*)|\(|\)(\d*)/g; let m, pos = 0;
+        while ((m = re.exec(f))) {
+            if (m.index !== pos) return null; pos = re.lastIndex;
+            if (m[1]) { const o = st[st.length - 1]; o[m[1]] = (o[m[1]] || 0) + (+m[2] || 1); }
+            else if (m[0] === '(') st.push({});
+            else { if (st.length < 2) return null; const o = st.pop(), k = +m[3] || 1, t = st[st.length - 1]; for (const e in o) t[e] = (t[e] || 0) + o[e] * k; }
+        }
+        return pos === f.length && st.length === 1 ? st[0] : null;
+    }
+    const ckey = o => Object.keys(o).sort().map(e => e + o[e]).join('');
+    function parseEq(s) {
+        s = (s || '').replace(/[₀-₉]/g, c => c.charCodeAt(0) - 8320).replace(/\s+/g, '').replace(/[−–—]/g, '-');
+        const sp = s.split(/-->|->|→|=/); if (sp.length !== 2) return null;
+        const side = t => t.replace(/-/g, '').split('+').filter(Boolean).map(x => { const m = x.match(/^(\d*)(.+)$/); const c = parseF(m[2]); return c ? {k: +m[1] || 1, c} : null; });
+        const L = side(sp[0]), R = side(sp[1]);
+        return (!L.length || !R.length || L.includes(null) || R.includes(null)) ? null : {L, R};
+    }
+    function checkStep(text, step) {
+        const eq = parseEq(text); if (!eq) return 0;
+        const has = (arr, f) => arr.some(x => ckey(x.c) === ckey(parseF(f)));
+        const species = step[0].split(',').every(f => has(eq.L, f)) && has(eq.R, step[1]);
+        const tot = side => { const o = {}; side.forEach(x => { for (const e in x.c) o[e] = (o[e] || 0) + x.c[e] * x.k; }); return o; };
+        const balanced = ckey(tot(eq.L)) === ckey(tot(eq.R));
+        return species && balanced ? 1 : (species ? 0.5 : 0);
+    }
+
+    // Завдання 2: конструктор. Студент сам обирає CHn для кожного Карбону та замісники
+    const SLOT = `<option value="">—</option><option value="CH3">–CH3</option><option value="C2H5">–C2H5</option><option value="C3H7">–C3H7</option><option value="CH(CH3)2">–CH(CH3)2</option><option value="Br">–Br</option><option value="Cl">–Cl</option>`;
+    function rebuildChain(type) {
+        const len = parseInt(document.getElementById(`t2_len_select_${type}`).value);
+        const container = document.getElementById(`t2_chain_container_${type}`);
+        container.innerHTML = '';
+        for (let i = 1; i <= len; i++) {
+            const node = document.createElement('div'); node.className = 'c-node';
+            node.innerHTML = `<select class="c-slot-select" id="sub_${type}_top_${i}">${SLOT}</select>
+                <div class="c-main-atom"><span class="c-idx">${i}</span><select class="c-h-select" id="main_${type}_c_${i}"><option value="">?</option><option value="CH3">-CH3</option><option value="CH2">-CH2-</option><option value="CH">-CH-</option><option value="C">-C-</option></select></div>
+                <select class="c-slot-select" id="sub_${type}_bot_${i}">${SLOT}</select>`;
+            node.querySelectorAll('select').forEach(e => e.onchange = () => updateLivePreview(type));
+            container.appendChild(node);
+            if (i < len) { const b = document.createElement('div'); b.className = 'c-bond'; b.textContent = '—'; container.appendChild(b); }
+        }
+        updateLivePreview(type);
+    }
+    function updateLivePreview(type) {
+        const len = parseInt(document.getElementById(`t2_len_select_${type}`).value);
+        const chain = [], top = {}, bot = {};
+        for (let i = 1; i <= len; i++) {
+            chain.push(document.getElementById(`main_${type}_c_${i}`).value);
+            const t = document.getElementById(`sub_${type}_top_${i}`).value, b = document.getElementById(`sub_${type}_bot_${i}`).value;
+            if (t) top[i - 1] = t; if (b) bot[i - 1] = b;
+        }
+        document.getElementById(`t2_preview_${type}`).innerHTML = createAlignedSvg(chain, top, bot, true);
+    }
+    function checkChain(type, spec) {
+        const n = parseInt(document.getElementById(`t2_len_select_${type}`).value);
+        if (n !== spec.n) return false;
+        const got = [], exp = [];
+        for (let i = 1; i <= n; i++) {
+            const subs = [document.getElementById(`sub_${type}_top_${i}`).value, document.getElementById(`sub_${type}_bot_${i}`).value].filter(Boolean).sort().join('+');
+            got.push(document.getElementById(`main_${type}_c_${i}`).value + '|' + subs);
+            const sl = (spec.subs[i] || []).map(k => SUB[k]);
+            const h = 4 - ((i > 1) + (i < n) + sl.length);
+            exp.push((h <= 0 ? "C" : h === 1 ? "CH" : "CH" + h) + '|' + sl.sort().join('+'));
+        }
+        const g = got.join(',');
+        return g === exp.join(',') || g === exp.slice().reverse().join(','); // дзеркальна нумерація теж вірна
+    }
+
+    function goToStep(index) {
+        if (isTestCompleted && index < 5) {
+            alert("Роботу завершено та перевірено! Повернення до завдань та зміна відповідей заблоковані.");
+            return;
+        }
+
+        const name = document.getElementById('inp_student_name').value.trim();
+        const group = document.getElementById('inp_student_group').value.trim();
+
+        if (index > 0 && (name.length < 3 || group.length < 2)) {
+            alert("Будь ласка, заповніть прізвище, ім'я та академічну групу на титульному екрані!");
+            return;
+        }
+
+        if (index < 0 || index > 5) return;
+        currentStep = index;
+        document.querySelectorAll('.step-body').forEach((el, idx) => {
+            el.classList.toggle('active', idx === currentStep);
+        });
+        document.querySelectorAll('.step-tab').forEach((el, idx) => {
+            el.classList.toggle('active', idx === currentStep);
+        });
+
+        document.getElementById('btn_back').disabled = currentStep === 0 || isTestCompleted;
+        document.getElementById('btn_next').textContent = currentStep === 5 ? 'Завершити' : 'Далі →';
+        document.getElementById('screen_indicator').textContent = `Екран ${currentStep + 1} з 6`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateStep(direction) {
+        goToStep(currentStep + direction);
+    }
+
+    function startWork() {
+        goToStep(1);
+    }
+
+    function cleanStr(s) {
+        return (s || '')
+            .toLowerCase()
+            .replace(/[\s–—]+/g, '')
+            .replace(/[-]/g, '')
+            .replace(/[іi]/g, 'и')
+            .trim();
+    }
+
+    // Калькулятор
+    let calcVal = "";
+    function toggleCalculator() {
+        const m = document.getElementById('calc_modal');
+        m.style.display = m.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function calcAction(val) {
+        const disp = document.getElementById('calc_display');
+        if (val === 'C') {
+            calcVal = "";
+            disp.textContent = "0";
+        } else if (val === '=') {
+            try {
+                const res = Function('"use strict";return (' + calcVal + ')')();
+                calcVal = String(Number(res.toFixed(4)));
+                disp.textContent = calcVal;
+            } catch (e) {
+                disp.textContent = "Помилка";
+                calcVal = "";
+            }
+        } else {
+            calcVal += val;
+            disp.textContent = calcVal;
+        }
+    }
+
+    // Підсумкова автоперевірка + звіт
+    const CLS = {ane:'алкан CnH2n+2', ene:'алкен / циклоалкан CnH2n', yne:'алкін / дієн CnH2n−2', arene:'арен CnH2n−6'};
+    const esc = t => String(t == null ? '' : t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    const fmN = x => String(Math.round(x * 100) / 100).replace('.', ',');
+
+    function evaluateWork() {
+        if (!activeVarData) return;
+        const d = activeVarData, $ = id => document.getElementById(id), v = id => ($(id).value || '').trim();
+        const val = id => esc(v(id)) || '<i style="color:#94a3b8">—</i>';
+        const T = [];
+
+        // 1. Номенклатура
+        T.push({title: 'Завдання 1. Назви за номенклатурою IUPAC', items: ['a', 'b'].map((k, i) => ({
+            crit: `Речовина ${i ? 'Б' : 'А'}`, user: val(`t1_user_ans_${k}`), ref: esc(d[`t1_${k}_ans`][0]),
+            got: d[`t1_${k}_ans`].some(x => cleanStr(x) === cleanStr(v(`t1_user_ans_${k}`))) ? 1 : 0, max: 1}))});
+
+        // 2. Структурні формули
+        const refSvg = spec => { const top = {}, bot = {}; Object.keys(spec.subs).forEach(pos => spec.subs[pos].forEach((k, j) => (j ? top : bot)[pos - 1] = SUB[k])); return createAlignedSvg(Array(spec.n).fill(''), top, bot); };
+        T.push({title: 'Завдання 2. Структурні формули за назвами', items: ['a', 'b'].map((k, i) => ({
+            crit: esc(`${i ? 'Б' : 'А'}) ${d[`t2_${k}_name`]}`), user: `<div class="rep-svg">${$(`t2_preview_${k}`).innerHTML}</div>`,
+            ref: `<div class="rep-svg">${refSvg(d[`t2_${k}_spec`])}</div>`, got: checkChain(k, d[`t2_${k}_spec`]) ? 1 : 0, max: 1}))});
+
+        // 3. Рівняння реакцій
+        const w3 = 2 / T3.st.length;
+        T.push({title: 'Завдання 3. Рівняння реакцій за схемою', items: T3.st.map((stp, i) => ({
+            crit: `Реакція ${i + 1}`, user: val(`t3_inp_${i + 1}`),
+            ref: `${sb(stp[0].split(',').join(' + '))} → ${sb(stp[1])} + (за потреби побічні продукти), зі зрівняними коефіцієнтами`,
+            got: checkStep(v(`t3_inp_${i + 1}`), stp) * w3, max: w3}))});
+
+        // 4. Задача
+        const t = T4, g = v('t4_gas');
+        const eMr = evalExpr(v('t4_e_mr')), eX = evalExpr(v('t4_e_x')), eY = evalExpr(v('t4_e_y')), eC = evalExpr(v('t4_e_chk'));
+        const p1 = near(num('t4_u_wc'), t.wc, 0.1) && near(num('t4_u_wh'), t.wh, 0.1) && near(num('t4_u_d'), t.D, 0.001) && g === t.g && near(eMr, t.Mr, 0.6) && uses('t4_e_mr', t.D, t.M) && near(num('t4_mr'), t.Mrr, 0.6);
+        const p2 = near(eX, t.wc * t.Mrr / 1200, 0.25) && uses('t4_e_x', t.wc) && (uses('t4_e_x', t.Mrr) || uses('t4_e_x', +t.Mr.toFixed(2))) && num('t4_xi') === t.X;
+        const p3 = near(eY, t.wh * t.Mrr / 100, 0.25) && uses('t4_e_y', t.wh) && (uses('t4_e_y', t.Mrr) || uses('t4_e_y', +t.Mr.toFixed(2))) && num('t4_yi') === t.Y;
+        const cls = t.Y === 2 * t.X + 2 ? 'ane' : t.Y === 2 * t.X ? 'ene' : t.Y === 2 * t.X - 2 ? 'yne' : 'arene';
+        const fx = `C${t.X === 1 ? '' : t.X}H${t.Y}`;
+        const p4 = nf(v('t4_formula')) === fx && near(eC, 12 * t.X + t.Y, 0.6) && uses('t4_e_chk', t.X, t.Y) && v('t4_cls') === cls;
+        const gname = g ? GAS[g][0] : '—';
+        T.push({title: 'Завдання 4. Формула вуглеводню за ω і D', items: [
+            {crit: 'Дано; Mr(CxHy) через D', user: `ω(C)=${esc(v('t4_u_wc'))}%; ω(H)=${esc(v('t4_u_wh'))}%; газ: ${esc(gname)}; D=${esc(v('t4_u_d'))}<br>Mr = ${esc(v('t4_e_mr'))} ≈ ${esc(v('t4_mr'))}`,
+             ref: `ω(C)=${fmN(t.wc)}%; ω(H)=${fmN(t.wh)}%; газ: ${GAS[t.g][0]}; D=${fmN(t.D)}<br>Mr = D·Mr(газу) = ${fmN(t.D)}·${t.M} = ${fmN(t.Mr)} ≈ ${t.Mrr}`, got: p1 ? .5 : 0, max: .5},
+            {crit: 'Число атомів Карбону x', user: `x = ${esc(v('t4_e_x'))} ≈ ${esc(v('t4_xi'))}`, ref: `x = ω(C)·Mr / (100%·Ar(C)) = ${fmN(t.wc)}·${t.Mrr} / (100·12) ≈ ${t.X}`, got: p2 ? .5 : 0, max: .5},
+            {crit: 'Число атомів Гідрогену y', user: `y = ${esc(v('t4_e_y'))} ≈ ${esc(v('t4_yi'))}`, ref: `y = ω(H)·Mr / (100%·Ar(H)) = ${fmN(t.wh)}·${t.Mrr} / (100·1) ≈ ${t.Y}`, got: p3 ? .5 : 0, max: .5},
+            {crit: 'Формула, перевірка за Mr, клас', user: `${esc(v('t4_formula')) || '—'}; Mr(перевірка) = ${esc(v('t4_e_chk')) || '—'}; клас: ${esc(v('t4_cls') ? CLS[v('t4_cls')] : '—')}`,
+             ref: `${sb(fx)}; 12·${t.X} + ${t.Y} = ${12 * t.X + t.Y} (збігається з Mr); клас: ${CLS[cls]}`, got: p4 ? .5 : 0, max: .5}]});
+
+        // Збірка звіту
+        let total = 0, rows = '';
+        T.forEach(tk => {
+            const gt = tk.items.reduce((a, i) => a + i.got, 0), mx = tk.items.reduce((a, i) => a + i.max, 0);
+            total += gt;
+            rows += `<tr class="rep-task"><td colspan="3">${esc(tk.title)}</td><td class="rep-pts">${fmN(gt)} / ${fmN(mx)}</td></tr>`;
+            tk.items.forEach(i => {
+                const c = i.got >= i.max - 1e-9 ? 'ok' : (i.got > 0 ? 'part' : 'bad');
+                rows += `<tr class="${c}"><td>${i.crit}</td><td>${i.user}</td><td class="rep-ref">${i.ref}</td><td class="rep-pts">${fmN(i.got)} / ${fmN(i.max)}</td></tr>`;
+            });
+        });
+        total = Math.min(8, Math.round(total * 10) / 10);
+        $('rep_rows').innerHTML = rows;
+        $('rep_score').textContent = fmN(total);
+        $('rep_bar').style.width = (total / 8 * 100) + '%';
+        $('rep_pair').innerHTML = `Підсумок за пару:<br>4 (зошит, виставляє викладач) + ${fmN(total)} = <span style="font-size:1.3rem">${fmN(4 + total)} / 12</span>`;
+        $('rep_meta').innerHTML = `<strong>Студент:</strong> ${esc(v('inp_student_name'))}<br><strong>Група:</strong> ${esc(v('inp_student_group'))}<br><strong>Варіант:</strong> № ${esc(v('sel_variant'))}`;
+        $('rep_date').textContent = 'Дата: ' + new Date().toLocaleString('uk-UA');
+
+        // Автоматична відправка результатів у Google Таблицю через Apps Script
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuDD9w9I5hXHjFDR9_5QBXAwNjeTbhUpbaUDEcFoLciz3VQvbbeSz2HM72-nusoZsv/exec";
+        try {
+            const t1_pts = Math.round(T[0].items.reduce((a, i) => a + i.got, 0) * 10) / 10;
+            const t2_pts = Math.round(T[1].items.reduce((a, i) => a + i.got, 0) * 10) / 10;
+            const t3_pts = Math.round(T[2].items.reduce((a, i) => a + i.got, 0) * 10) / 10;
+            const t4_pts = Math.round(T[3].items.reduce((a, i) => a + i.got, 0) * 10) / 10;
+            
+            const payload = {
+                studentName: v('inp_student_name'),
+                studentGroup: v('inp_student_group'),
+                variantNum: v('sel_variant'),
+                task1Score: t1_pts,
+                task2Score: t2_pts,
+                task3Score: t3_pts,
+                task4Score: t4_pts,
+                notes: "Здано онлайн (" + fmN(total) + " б.)"
+            };
+
+            fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            }).then(() => {
+                console.log("Дані успішно відправлено в Google Таблицю!");
+            }).catch(err => {
+                console.error("Помилка відправки:", err);
+            });
+        } catch(e) {
+            console.error("Помилка при підготовці даних:", e);
+        }
+
+        $('report').style.display = 'block';
+
+        // Блокування відповідей
+        isTestCompleted = true;
+        document.querySelectorAll('input, select, textarea').forEach(el => { if (el.id !== 'rep_toggle') el.disabled = true; });
+        document.querySelectorAll('.step-tab').forEach((tb, idx) => { if (idx < 5) tb.classList.add('disabled'); });
+        $('check_button_container').style.display = 'none';
+        $('btn_back').disabled = true;
+        $('btn_next').disabled = true;
+    }
+
+    onVariantChange();
+</script>
+</body>
+</html>
