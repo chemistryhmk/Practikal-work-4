@@ -459,8 +459,11 @@
             <h1>ХАРКІВСЬКИЙ МАШИНОБУДІВНИЙ ФАХОВИЙ КОЛЕДЖ</h1>
             <div class="subtitle">Практична робота № 4 • Алкани • Викладач: Ольховська С. О.</div>
         </div>
-        <div id="top_student_badge" style="font-size: 0.8rem; background: rgba(255,255,255,0.15); padding: 4px 8px; border-radius: 4px;">
-            Варіант: <strong id="top_var_num">№ 1</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span id="autosave_status" style="font-size: 0.78rem; background: rgba(22,163,74,0.3); border: 1px solid rgba(134,239,172,0.4); color: #bbf7d0; padding: 4px 8px; border-radius: 4px;">💾 Автозбереження активне</span>
+            <div id="top_student_badge" style="font-size: 0.8rem; background: rgba(255,255,255,0.15); padding: 4px 8px; border-radius: 4px;">
+                Варіант: <strong id="top_var_num">№ 1</strong>
+            </div>
         </div>
     </div>
 
@@ -1172,7 +1175,202 @@
         $('btn_next').disabled = true;
     }
 
-    onVariantChange();
+
+    // ==========================================
+    // НАДІЙНЕ АВТОЗБЕРЕЖЕННЯ В LOCALSTORAGE (ЗАХИСТ ВІД БЛЕКАУТУ)
+    // ==========================================
+    const STORAGE_KEY = "chemistry_pr4_session_draft";
+
+    function autoSave() {
+        if (!activeVarData) return;
+        try {
+            const data = {
+                name: (document.getElementById('inp_student_name')?.value || '').trim(),
+                group: (document.getElementById('inp_student_group')?.value || '').trim(),
+                vNum: document.getElementById('sel_variant')?.value || '1',
+                currentStep: currentStep,
+                isCompleted: isTestCompleted,
+                t1_a: document.getElementById('t1_user_ans_a')?.value || '',
+                t1_b: document.getElementById('t1_user_ans_b')?.value || '',
+                // Завдання 2
+                t2_len_a: document.getElementById('t2_len_select_a')?.value || '5',
+                t2_len_b: document.getElementById('t2_len_select_b')?.value || '5',
+                t2_nodes_a: [],
+                t2_nodes_b: [],
+                // Завдання 3
+                t3_answers: [],
+                // Завдання 4
+                t4_u_wc: document.getElementById('t4_u_wc')?.value || '',
+                t4_u_wh: document.getElementById('t4_u_wh')?.value || '',
+                t4_gas: document.getElementById('t4_gas')?.value || '',
+                t4_u_d: document.getElementById('t4_u_d')?.value || '',
+                t4_e_mr: document.getElementById('t4_e_mr')?.value || '',
+                t4_mr: document.getElementById('t4_mr')?.value || '',
+                t4_e_x: document.getElementById('t4_e_x')?.value || '',
+                t4_xi: document.getElementById('t4_xi')?.value || '',
+                t4_e_y: document.getElementById('t4_e_y')?.value || '',
+                t4_yi: document.getElementById('t4_yi')?.value || '',
+                t4_formula: document.getElementById('t4_formula')?.value || '',
+                t4_e_chk: document.getElementById('t4_e_chk')?.value || '',
+                t4_cls: document.getElementById('t4_cls')?.value || ''
+            };
+
+            const lenA = parseInt(data.t2_len_a) || 5;
+            for (let i = 1; i <= lenA; i++) {
+                data.t2_nodes_a.push({
+                    top: document.getElementById(`sub_a_top_${i}`)?.value || '',
+                    main: document.getElementById(`main_a_c_${i}`)?.value || '',
+                    bot: document.getElementById(`sub_a_bot_${i}`)?.value || ''
+                });
+            }
+
+            const lenB = parseInt(data.t2_len_b) || 5;
+            for (let i = 1; i <= lenB; i++) {
+                data.t2_nodes_b.push({
+                    top: document.getElementById(`sub_b_top_${i}`)?.value || '',
+                    main: document.getElementById(`main_b_c_${i}`)?.value || '',
+                    bot: document.getElementById(`sub_b_bot_${i}`)?.value || ''
+                });
+            }
+
+            if (T3 && T3.st) {
+                for (let i = 1; i <= T3.st.length; i++) {
+                    data.t3_answers.push(document.getElementById(`t3_inp_${i}`)?.value || '');
+                }
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            
+            const badge = document.getElementById('autosave_status');
+            if (badge) {
+                badge.textContent = "💾 Збережено: " + new Date().toLocaleTimeString('uk-UA', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+                badge.style.color = "#bbf7d0";
+            }
+        } catch (e) {
+            console.warn("Помилка запису в localStorage:", e);
+        }
+    }
+
+    function restoreDraft() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                onVariantChange();
+                return;
+            }
+            const data = JSON.parse(raw);
+            if (!data) {
+                onVariantChange();
+                return;
+            }
+
+            // 1. Відновлення титулки
+            if (data.vNum) {
+                document.getElementById('sel_variant').value = data.vNum;
+            }
+            onVariantChange();
+
+            if (data.name) document.getElementById('inp_student_name').value = data.name;
+            if (data.group) document.getElementById('inp_student_group').value = data.group;
+            checkRegistration();
+
+            // 2. Відновлення Завдання 1
+            if (data.t1_a) document.getElementById('t1_user_ans_a').value = data.t1_a;
+            if (data.t1_b) document.getElementById('t1_user_ans_b').value = data.t1_b;
+
+            // 3. Відновлення Завдання 2
+            if (data.t2_len_a) {
+                document.getElementById('t2_len_select_a').value = data.t2_len_a;
+                rebuildChain('a');
+                if (data.t2_nodes_a && data.t2_nodes_a.length) {
+                    data.t2_nodes_a.forEach((node, idx) => {
+                        const i = idx + 1;
+                        if (document.getElementById(`sub_a_top_${i}`)) document.getElementById(`sub_a_top_${i}`).value = node.top;
+                        if (document.getElementById(`main_a_c_${i}`)) document.getElementById(`main_a_c_${i}`).value = node.main;
+                        if (document.getElementById(`sub_a_bot_${i}`)) document.getElementById(`sub_a_bot_${i}`).value = node.bot;
+                    });
+                    updateLivePreview('a');
+                }
+            }
+
+            if (data.t2_len_b) {
+                document.getElementById('t2_len_select_b').value = data.t2_len_b;
+                rebuildChain('b');
+                if (data.t2_nodes_b && data.t2_nodes_b.length) {
+                    data.t2_nodes_b.forEach((node, idx) => {
+                        const i = idx + 1;
+                        if (document.getElementById(`sub_b_top_${i}`)) document.getElementById(`sub_b_top_${i}`).value = node.top;
+                        if (document.getElementById(`main_b_c_${i}`)) document.getElementById(`main_b_c_${i}`).value = node.main;
+                        if (document.getElementById(`sub_b_bot_${i}`)) document.getElementById(`sub_b_bot_${i}`).value = node.bot;
+                    });
+                    updateLivePreview('b');
+                }
+            }
+
+            // 4. Відновлення Завдання 3
+            if (data.t3_answers && data.t3_answers.length) {
+                data.t3_answers.forEach((ans, idx) => {
+                    const el = document.getElementById(`t3_inp_${idx + 1}`);
+                    if (el) el.value = ans;
+                });
+            }
+
+            // 5. Відновлення Завдання 4
+            if (data.t4_u_wc) document.getElementById('t4_u_wc').value = data.t4_u_wc;
+            if (data.t4_u_wh) document.getElementById('t4_u_wh').value = data.t4_u_wh;
+            if (data.t4_gas) document.getElementById('t4_gas').value = data.t4_gas;
+            if (data.t4_u_d) document.getElementById('t4_u_d').value = data.t4_u_d;
+
+            if (data.t4_e_mr) {
+                document.getElementById('t4_e_mr').value = data.t4_e_mr;
+                showExpr('t4_e_mr');
+            }
+            if (data.t4_mr) document.getElementById('t4_mr').value = data.t4_mr;
+
+            if (data.t4_e_x) {
+                document.getElementById('t4_e_x').value = data.t4_e_x;
+                showExpr('t4_e_x');
+            }
+            if (data.t4_xi) document.getElementById('t4_xi').value = data.t4_xi;
+
+            if (data.t4_e_y) {
+                document.getElementById('t4_e_y').value = data.t4_e_y;
+                showExpr('t4_e_y');
+            }
+            if (data.t4_yi) document.getElementById('t4_yi').value = data.t4_yi;
+
+            if (data.t4_formula) document.getElementById('t4_formula').value = data.t4_formula;
+            if (data.t4_e_chk) {
+                document.getElementById('t4_e_chk').value = data.t4_e_chk;
+                showExpr('t4_e_chk');
+            }
+            if (data.t4_cls) document.getElementById('t4_cls').value = data.t4_cls;
+
+            // 6. Стан проходження
+            if (data.isCompleted) {
+                evaluateWork();
+            } else if (typeof data.currentStep === 'number' && data.currentStep > 0) {
+                goToStep(data.currentStep);
+            }
+
+            const badge = document.getElementById('autosave_status');
+            if (badge) {
+                badge.textContent = "💾 Чернетку відновлено!";
+                badge.style.color = "#bbf7d0";
+            }
+        } catch (e) {
+            console.warn("Помилка зчитування чернетки:", e);
+            onVariantChange();
+        }
+    }
+
+    // Слухачі для неперервного запису змін у пам'ять браузера
+    document.addEventListener('input', autoSave);
+    document.addEventListener('change', autoSave);
+
+    // Відновлюємо збережені дані одразу після завантаження сторінки
+    window.addEventListener('DOMContentLoaded', restoreDraft);
+
 </script>
 </body>
 </html>
