@@ -686,13 +686,13 @@
                 <div style="font-weight:700;color:#1e3a8a;text-align:right;" id="rep_pair"></div>
             </div>
             <table class="rep-table">
-                <thead><tr><th style="width:23%">Завдання / критерій</th><th>Ваша відповідь</th><th class="rep-ref">Еталонна відповідь</th><th class="rep-pts">Бали</th></tr></thead>
+                <thead><tr><th style="width:30%">Завдання / критерій</th><th>Ваша відповідь</th><th class="rep-pts">Бали</th></tr></thead>
                 <tbody id="rep_rows"></tbody>
             </table>
             <div class="rep-sign"><span>Викладач: Ольховська С. О. ____________</span><span id="rep_date"></span></div>
             <div style="margin-top:16px;text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" class="no-print">
                 <button class="btn" onclick="window.print()">Друк / зберегти у PDF</button>
-                <label style="display:flex;align-items:center;gap:6px;margin:0;"><input type="checkbox" id="rep_toggle" checked onchange="document.getElementById('report').classList.toggle('hide-ref', !this.checked)" style="width:auto;"> показувати еталонні відповіді</label>
+                
             </div>
         </div>
     </div>
@@ -1025,9 +1025,17 @@
         goToStep(currentStep + direction);
     }
 
+    
+    let testStartTime = null;
+
     function startWork() {
+        if (!testStartTime) {
+            testStartTime = Date.now();
+        }
         goToStep(1);
+        autoSave();
     }
+
 
     function cleanStr(s) {
         return (s || '')
@@ -1117,10 +1125,10 @@
         T.forEach(tk => {
             const gt = tk.items.reduce((a, i) => a + i.got, 0), mx = tk.items.reduce((a, i) => a + i.max, 0);
             total += gt;
-            rows += `<tr class="rep-task"><td colspan="3">${esc(tk.title)}</td><td class="rep-pts">${fmN(gt)} / ${fmN(mx)}</td></tr>`;
+            rows += `<tr class="rep-task"><td colspan="2">${esc(tk.title)}</td><td class="rep-pts">${fmN(gt)} / ${fmN(mx)}</td></tr>`;
             tk.items.forEach(i => {
                 const c = i.got >= i.max - 1e-9 ? 'ok' : (i.got > 0 ? 'part' : 'bad');
-                rows += `<tr class="${c}"><td>${i.crit}</td><td>${i.user}</td><td class="rep-ref">${i.ref}</td><td class="rep-pts">${fmN(i.got)} / ${fmN(i.max)}</td></tr>`;
+                rows += `<tr class="${c}"><td>${i.crit}</td><td>${i.user}</td><td class="rep-pts">${fmN(i.got)} / ${fmN(i.max)}</td></tr>`;
             });
         });
         total = Math.min(8, Math.round(total * 10) / 10);
@@ -1128,7 +1136,13 @@
         $('rep_score').textContent = fmN(total);
         $('rep_bar').style.width = (total / 8 * 100) + '%';
         $('rep_pair').innerHTML = `Підсумок за пару:<br>4 (зошит, виставляє викладач) + ${fmN(total)} = <span style="font-size:1.3rem">${fmN(4 + total)} / 12</span>`;
-        $('rep_meta').innerHTML = `<strong>Студент:</strong> ${esc(v('inp_student_name'))}<br><strong>Група:</strong> ${esc(v('inp_student_group'))}<br><strong>Варіант:</strong> № ${esc(v('sel_variant'))}`;
+        // Розрахунок витраченого часу
+        const elapsedSec = testStartTime ? Math.round((Date.now() - testStartTime) / 1000) : 0;
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = elapsedSec % 60;
+        const timeStr = (mins > 0 ? (mins + " хв ") : "") + secs + " с";
+
+        $('rep_meta').innerHTML = `<strong>Студент:</strong> ${esc(v('inp_student_name'))}<br><strong>Група:</strong> ${esc(v('inp_student_group'))}<br><strong>Варіант:</strong> № ${esc(v('sel_variant'))}<br><strong>Витрачений час:</strong> ${timeStr}`;
         $('rep_date').textContent = 'Дата: ' + new Date().toLocaleString('uk-UA');
 
         // Автоматична відправка результатів у Google Таблицю через Apps Script
@@ -1139,15 +1153,28 @@
             const t3_pts = Math.round(T[2].items.reduce((a, i) => a + i.got, 0) * 10) / 10;
             const t4_pts = Math.round(T[3].items.reduce((a, i) => a + i.got, 0) * 10) / 10;
             
+            // Розрахунок витраченого часу
+            const elapsedSec = testStartTime ? Math.round((Date.now() - testStartTime) / 1000) : 0;
+            const mins = Math.floor(elapsedSec / 60);
+            const secs = elapsedSec % 60;
+            const timeStr = (mins > 0 ? (mins + " хв ") : "") + secs + " с";
+
             const payload = {
                 studentName: v('inp_student_name'),
                 studentGroup: v('inp_student_group'),
                 variantNum: v('sel_variant'),
+                // Відправляємо в обох форматах назв полів для повної сумісності
+                task1: t1_pts,
                 task1Score: t1_pts,
+                task2: t2_pts,
                 task2Score: t2_pts,
+                task3: t3_pts,
                 task3Score: t3_pts,
+                task4: t4_pts,
                 task4Score: t4_pts,
-                notes: "Здано онлайн (" + fmN(total) + " б.)"
+                totalScore: total,
+                timeSpent: timeStr,
+                notes: timeStr + " (онлайн: " + fmN(total) + " б.)"
             };
 
             fetch(SCRIPT_URL, {
@@ -1168,7 +1195,7 @@
 
         // Блокування відповідей
         isTestCompleted = true;
-        document.querySelectorAll('input, select, textarea').forEach(el => { if (el.id !== 'rep_toggle') el.disabled = true; });
+        document.querySelectorAll('input, select, textarea').forEach(el => { el.disabled = true; });
         document.querySelectorAll('.step-tab').forEach((tb, idx) => { if (idx < 5) tb.classList.add('disabled'); });
         $('check_button_container').style.display = 'none';
         $('btn_back').disabled = true;
@@ -1190,6 +1217,7 @@
                 vNum: document.getElementById('sel_variant')?.value || '1',
                 currentStep: currentStep,
                 isCompleted: isTestCompleted,
+                startTime: testStartTime,
                 t1_a: document.getElementById('t1_user_ans_a')?.value || '',
                 t1_b: document.getElementById('t1_user_ans_b')?.value || '',
                 // Завдання 2
@@ -1347,6 +1375,7 @@
             if (data.t4_cls) document.getElementById('t4_cls').value = data.t4_cls;
 
             // 6. Стан проходження
+            if (data.startTime) { testStartTime = data.startTime; }
             if (data.isCompleted) {
                 evaluateWork();
             } else if (typeof data.currentStep === 'number' && data.currentStep > 0) {
